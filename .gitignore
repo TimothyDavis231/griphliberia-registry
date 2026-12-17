@@ -1,0 +1,4 @@
+registry,db
+* .db
+ _pycache_/
+ .vscode/

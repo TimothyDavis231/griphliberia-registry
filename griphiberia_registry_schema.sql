@@ -226,8 +226,10 @@ GROUP BY s.activity_id;
 
 -- Possible duplicates: same match_key on more than one participant
 CREATE VIEW v_possible_duplicates AS
-SELECT match_key, COUNT(*) AS n, GROUP_CONCAT(participant_code) AS codes
-FROM participant_identity
-WHERE match_key IS NOT NULL
-GROUP BY match_key
+SELECT i.match_key AS match_key, COUNT(*) AS n,
+       GROUP_CONCAT(i.participant_code) AS codes
+FROM participant_identity i
+JOIN participants p ON p.participant_code = i.participant_code
+WHERE i.match_key IS NOT NULL AND p.status <> 'merged_duplicate'
+GROUP BY i.match_key
 HAVING COUNT(*) > 1;

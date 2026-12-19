@@ -540,8 +540,12 @@ def reports():
          conn.execute("SELECT a.title, r.attendance_pct FROM v_attendance_rate r "
                       "JOIN activities a ON a.activity_id = r.activity_id").fetchall()),
         ("Possible duplicates to review", ["Match key", "Count", "Codes"],
-         conn.execute("SELECT substr(match_key,1,8), n, codes "
-                      "FROM v_possible_duplicates").fetchall()),
+         conn.execute("SELECT substr(i.match_key,1,8), COUNT(*), "
+                      "GROUP_CONCAT(i.participant_code) "
+                      "FROM participant_identity i "
+                      "JOIN participants p ON p.participant_code = i.participant_code "
+                      "WHERE i.match_key IS NOT NULL AND p.status <> 'merged_duplicate' "
+                      "GROUP BY i.match_key HAVING COUNT(*) > 1").fetchall()),
     ]
     return page("Reports", REPORTS, tables=tables)
 
